@@ -136,6 +136,29 @@ pub struct UiText {
     pub preset_load_title: &'static str,
     pub preset_filter: &'static str,
     pub preset_saved: &'static str,
+    pub search_placeholder: &'static str,
+    pub search_clear: &'static str,
+    pub filter_all: &'static str,
+    pub filter_on: &'static str,
+    pub filter_off: &'static str,
+    pub filter_auto: &'static str,
+    pub filter_catalog: &'static str,
+    pub expand_all: &'static str,
+    pub collapse_all: &'static str,
+    pub refresh_btn: &'static str,
+    pub open_power_btn: &'static str,
+    pub copy_guid_btn: &'static str,
+    pub meta_group: &'static str,
+    pub meta_guid: &'static str,
+    pub meta_attrs: &'static str,
+    pub meta_attrs_default: &'static str,
+    pub meta_overview: &'static str, // {groups}, {settings}
+    pub status_summary: &'static str, // {groups}, {settings}, {on}, {off}, {auto}
+    pub status_filtered: &'static str, // {shown}, {total}
+    pub status_changed: &'static str, // {name}, {mode}
+    pub status_copied: &'static str, // {guid}
+    pub status_refreshed: &'static str,
+    pub no_matches: &'static str,
 }
 
 pub fn ui(lang: Lang) -> &'static UiText {
@@ -171,24 +194,32 @@ static UI_RU: UiText = UiText {
     section_in_list: "В этом списке",
     section_where: "Где задать «От сети» / «От батареи»",
     section_visibility: "Видимость",
-    no_catalog_body: "Назначение\nОписание для этого GUID пока не добавлено в каталог.\n\n\
-Поведение\n\
-Выберите параметр с известным GUID в дереве или добавьте запись в каталог приложения.",
-    root_body: "Назначение\n\n\
-Дерево слева — разделы и параметры из «Дополнительных параметров электропитания» Windows.\n\n\
-Поведение\n\n\
-Выберите раздел или параметр: справа появится описание. Для параметра доступен селектор видимости «Вкл / Выкл / Авто».\n\n\
-В этом списке\n\n\
-Разделов: {groups}. Параметров: {settings}.\n\n\
-Видимость\n\n\
-Селектор активен только для конкретного параметра, не для раздела.",
-    group_fallback_hint: "Группа параметров электропитания Windows.",
-    group_body_fmt: "Назначение\n\n{hint}\n\n\
-В этом разделе\n\n\
-Параметров в дереве: {count}. Раскройте раздел слева и выберите пункт — справа откроется подробное описание.\n\n\
-Видимость\n\n\
-Селектор «Вкл / Выкл / Авто» доступен только для отдельного параметра внутри раздела.",
-    unknown_item_body: "Назначение\n\nВыбранный пункт дерева. Раскройте его или выберите параметр внутри раздела.",
+    no_catalog_body: "Что это за параметр\n\
+У этого параметра пока нет подробного описания в каталоге программы.\n\n\
+Как управлять видимостью\n\
+Вы всё равно можете переключить его режим выше — «Вкл», «Выкл» или «Авто». \
+Изменяется только показ пункта в окне дополнительных параметров Windows, а не его числовое значение.\n\n\
+Совет\n\
+Если нужно узнать, за что отвечает пункт, скопируйте его GUID кнопкой справа от названия и поищите по нему в документации.",
+    root_body: "О программе\n\
+Слева показаны реальные разделы и параметры из реестра Windows. Здесь можно быстро включить скрытые настройки или убрать лишние из окна «Дополнительные параметры электропитания».\n\n\
+Как пользоваться\n\
+Откройте любой раздел в дереве и выберите нужный параметр. Справа появится его описание, а над ним — переключатель видимости: «Вкл», «Выкл» или «Авто».\n\n\
+Что означают режимы\n\
+• Вкл — параметр всегда отображается в Windows.\n\
+• Выкл — параметр скрыт, но сама настройка остаётся рабочей.\n\
+• Авто — стандартное поведение Windows (удаляется значение Attributes).\n\n\
+После изменений\n\
+Нажмите «Электропитание» на верхней панели и заново откройте окно дополнительных параметров схемы — изменения появятся сразу.",
+    group_fallback_hint: "Группа системных параметров электропитания Windows.",
+    group_body_fmt: "О разделе\n\
+{hint}\n\n\
+Содержимое\n\
+В этом разделе найдено параметров: {count}. Раскройте его в дереве слева и выберите любой пункт — справа появится подробное описание.\n\n\
+Важно\n\
+Переключатель видимости «Вкл / Выкл / Авто» работает только для отдельных параметров внутри раздела, но не для всей группы сразу. Для массовых изменений используйте пресеты сверху.",
+    unknown_item_body: "О пункте\n\
+Этот элемент дерева нельзя настроить напрямую. Раскройте его или выберите конкретный параметр внутри раздела.",
     power_setting_fallback: "Параметр электропитания",
     preset_label: "Пресет:",
     preset_apply: "Применить",
@@ -206,6 +237,29 @@ static UI_RU: UiText = UiText {
     preset_load_title: "Загрузить пресет",
     preset_filter: "Пресеты (*.preset)",
     preset_saved: "Пресет сохранён.",
+    search_placeholder: "Поиск параметров или GUID… (Ctrl+F)",
+    search_clear: "✕",
+    filter_all: "Все",
+    filter_on: "Только Вкл",
+    filter_off: "Только Выкл",
+    filter_auto: "Только Авто",
+    filter_catalog: "С описанием",
+    expand_all: "Развернуть",
+    collapse_all: "Свернуть",
+    refresh_btn: "Обновить",
+    open_power_btn: "Электропитание",
+    copy_guid_btn: "Копировать GUID",
+    meta_group: "Раздел",
+    meta_guid: "GUID",
+    meta_attrs: "Attributes",
+    meta_attrs_default: "нет (по умолчанию)",
+    meta_overview: "Разделов: {groups}  •  Параметров: {settings}",
+    status_summary: "Разделов: {groups}  •  Параметров: {settings}  •  Вкл: {on}  •  Выкл: {off}  •  Авто: {auto}",
+    status_filtered: "Найдено: {shown} из {total}",
+    status_changed: "«{name}» → {mode}",
+    status_copied: "GUID скопирован: {guid}",
+    status_refreshed: "Список обновлён из реестра",
+    no_matches: "Нет совпадений по текущему фильтру или запросу.\n\nПопробуйте изменить строку поиска или выбрать фильтр «Все».",
 };
 
 static UI_EN: UiText = UiText {
@@ -234,24 +288,31 @@ Approve the UAC prompt or run the program as administrator.",
     section_in_list: "In this list",
     section_where: "Where to set On battery / Plugged in",
     section_visibility: "Visibility",
-    no_catalog_body: "Purpose\nNo catalog description for this GUID yet.\n\n\
-Behavior\n\
-Pick a setting with a known GUID in the tree, or add an entry to the app catalog.",
-    root_body: "Purpose\n\n\
-The tree on the left lists sections and settings from Windows Advanced power settings.\n\n\
-Behavior\n\n\
-Select a section or setting to see a description on the right. For a setting, the On / Off / Auto visibility selector is available.\n\n\
-In this list\n\n\
-Sections: {groups}. Settings: {settings}.\n\n\
-Visibility\n\n\
-The selector is enabled only for an individual setting, not for a section.",
-    group_fallback_hint: "A group of Windows power settings.",
-    group_body_fmt: "Purpose\n\n{hint}\n\n\
-In this section\n\n\
-Settings in the tree: {count}. Expand the section on the left and select an item for a detailed description.\n\n\
-Visibility\n\n\
-The On / Off / Auto selector is available only for an individual setting inside the section.",
-    unknown_item_body: "Purpose\n\nSelected tree item. Expand it or pick a setting inside the section.",
+    no_catalog_body: "What this setting is\n\
+We don't have a curated description for this GUID in the built-in catalog yet.\n\n\
+Visibility\n\
+You can still toggle it between On, Off, and Auto above. Only its visibility in Windows Advanced power settings changes — its actual AC/DC values are never touched.\n\n\
+Tip\n\
+Use \"Copy GUID\" above if you'd like to look up technical documentation for this setting.",
+    root_body: "What this app does\n\
+The tree on the left lists real power sections and settings straight from your Windows registry. You can reveal hidden tuning options or declutter the Advanced power settings dialog.\n\n\
+How to use\n\
+Expand any section on the left and click a setting. Its description appears here, and the On / Off / Auto buttons right above let you change visibility in a single click.\n\n\
+Visibility modes\n\
+• On — always show the setting in Windows.\n\
+• Off — hide it from the dialog without changing its value.\n\
+• Auto — restore Windows default behavior (removes Attributes).\n\n\
+Seeing your changes\n\
+Click \"Power Options\" in the top toolbar and reopen the advanced settings window to see the updated list immediately.",
+    group_fallback_hint: "A group of system power settings in Windows.",
+    group_body_fmt: "About this section\n\
+{hint}\n\n\
+What's inside\n\
+There are {count} settings in this section. Expand it on the left and click any item to read what it does.\n\n\
+Good to know\n\
+The On / Off / Auto buttons apply to individual settings rather than whole sections. To update many settings at once, use Presets in the top toolbar.",
+    unknown_item_body: "About this item\n\
+This tree item isn't directly configurable. Expand it or pick an individual setting inside a section.",
     power_setting_fallback: "Power setting",
     preset_label: "Preset:",
     preset_apply: "Apply",
@@ -269,6 +330,29 @@ Continue?",
     preset_load_title: "Load preset",
     preset_filter: "Presets (*.preset)",
     preset_saved: "Preset saved.",
+    search_placeholder: "Search settings or GUID… (Ctrl+F)",
+    search_clear: "✕",
+    filter_all: "All",
+    filter_on: "On only",
+    filter_off: "Off only",
+    filter_auto: "Auto only",
+    filter_catalog: "Documented",
+    expand_all: "Expand",
+    collapse_all: "Collapse",
+    refresh_btn: "Refresh",
+    open_power_btn: "Power Options",
+    copy_guid_btn: "Copy GUID",
+    meta_group: "Section",
+    meta_guid: "GUID",
+    meta_attrs: "Attributes",
+    meta_attrs_default: "none (default)",
+    meta_overview: "Sections: {groups}  •  Settings: {settings}",
+    status_summary: "Sections: {groups}  •  Settings: {settings}  •  On: {on}  •  Off: {off}  •  Auto: {auto}",
+    status_filtered: "Showing: {shown} of {total}",
+    status_changed: "\"{name}\" → {mode}",
+    status_copied: "GUID copied: {guid}",
+    status_refreshed: "Refreshed from registry",
+    no_matches: "No settings match the current search or filter.\n\nTry clearing the search box or switching the filter to \"All\".",
 };
 
 pub fn is_section_header(lang: Lang, line: &str) -> bool {
@@ -285,4 +369,28 @@ pub fn is_section_header(lang: Lang, line: &str) -> bool {
         || t.starts_with("Visibility")
         || t.starts_with("Где задать")
         || t.starts_with("Where to set")
+        || matches!(
+            t,
+            "О программе"
+                | "Как пользоваться"
+                | "Что означают режимы"
+                | "После изменений"
+                | "О разделе"
+                | "Содержимое"
+                | "Важно"
+                | "О пункте"
+                | "Что это за параметр"
+                | "Как управлять видимостью"
+                | "Совет"
+                | "What this app does"
+                | "How to use"
+                | "Visibility modes"
+                | "Seeing your changes"
+                | "About this section"
+                | "What's inside"
+                | "Good to know"
+                | "About this item"
+                | "What this setting is"
+                | "Tip"
+        )
 }

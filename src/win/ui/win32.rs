@@ -17,11 +17,17 @@ pub const FALSE: BOOL = 0;
 
 pub const WM_CREATE: UINT = 0x0001;
 pub const WM_SIZE: UINT = 0x0005;
+pub const WM_PAINT: UINT = 0x000F;
 pub const WM_SHOWWINDOW: UINT = 0x0018;
 pub const WM_COMMAND: UINT = 0x0111;
 pub const WM_NOTIFY: UINT = 0x004E;
 pub const WM_DESTROY: UINT = 0x0002;
 pub const WM_GETMINMAXINFO: UINT = 0x0024;
+pub const WM_CTLCOLORSTATIC: UINT = 0x0138;
+pub const WM_CTLCOLORBTN: UINT = 0x0135;
+pub const WM_CTLCOLOREDIT: UINT = 0x0133;
+pub const WM_DRAWITEM: UINT = 0x002B;
+pub const WM_ERASEBKGND: UINT = 0x0014;
 
 pub const WS_OVERLAPPEDWINDOW: u32 = 0x00CF0000;
 pub const WS_VISIBLE: u32 = 0x10000000;
@@ -29,11 +35,19 @@ pub const WS_CHILD: u32 = 0x40000000;
 pub const WS_BORDER: u32 = 0x00800000;
 pub const WS_VSCROLL: u32 = 0x00200000;
 pub const WS_TABSTOP: u32 = 0x00010000;
+pub const WS_CLIPCHILDREN: u32 = 0x02000000;
+
+pub const WS_EX_CLIENTEDGE: u32 = 0x00000200;
 
 pub const BS_PUSHBUTTON: u32 = 0;
+pub const BS_OWNERDRAW: u32 = 0x0000000B;
 pub const BS_AUTOCHECKBOX: u32 = 0x00000003;
 pub const BS_PUSHLIKE: u32 = 0x00001000;
 pub const BS_NOTIFY: u32 = 0x00010000;
+
+pub const SS_CENTERIMAGE: u32 = 0x00000200;
+pub const SS_ENDELLIPSIS: u32 = 0x00004000;
+pub const SS_NOPREFIX: u32 = 0x00000080;
 
 pub const WC_COMBOBOXW: &str = "ComboBox";
 pub const CBS_DROPDOWNLIST: u32 = 0x0003;
@@ -47,18 +61,44 @@ pub const CBN_SELCHANGE: u16 = 1;
 pub const ES_MULTILINE: u32 = 0x0004;
 pub const ES_READONLY: u32 = 0x0800;
 pub const ES_AUTOVSCROLL: u32 = 0x0040;
+pub const ES_AUTOHSCROLL: u32 = 0x0080;
+pub const EN_CHANGE: u16 = 0x0300;
+pub const EM_SETMARGINS: UINT = 0x00D3;
+pub const EC_LEFTMARGIN: WPARAM = 0x0001;
+pub const EC_RIGHTMARGIN: WPARAM = 0x0002;
+pub const EM_SETRECT: UINT = 0x00B3;
+pub const EM_SETCUEBANNER: UINT = 0x1501;
 
 pub const WC_RICHEDIT20W: &str = "RichEdit20W";
 
 pub const EM_EXSETSEL: UINT = 0x043B;
 pub const EM_SETCHARFORMAT: UINT = 0x0444;
+pub const EM_SETBKGNDCOLOR: UINT = 0x0443;
+pub const EM_STREAMIN: UINT = 0x0449;
+pub const SF_RTF: WPARAM = 0x0002;
 pub const SCF_SELECTION: WPARAM = 1;
+pub const SCF_ALL: WPARAM = 4;
 pub const CFE_BOLD: u32 = 0x0001;
 pub const CFM_BOLD: u32 = 0x00000001;
+pub const CFM_COLOR: u32 = 0x40000000;
 pub const CFM_WEIGHT: u32 = 0x00004000;
+pub const CFM_SIZE: u32 = 0x80000000;
 pub const FW_BOLD: u16 = 700;
-/// Размер `_CHARFORMAT2W` в Windows SDK (не совпадает с `size_of` нашей Rust-структуры без padding).
-pub const CHARFORMAT2W_SIZE: u32 = 124;
+pub const FW_SEMIBOLD: i32 = 600;
+pub const FW_BOLD_I32: i32 = 700;
+/// Exact Win32 SDK size of `CHARFORMAT2W` (pack(4)) = 116 bytes.
+pub const CHARFORMAT2W_SIZE: u32 = 116;
+
+/// Exact Win32 SDK layout (`#include <pshpack4.h>`): size = 20 bytes on x64.
+#[repr(C, packed(4))]
+pub struct EDITSTREAM {
+    pub dwCookie: usize,
+    pub dwError: u32,
+    pub pfnCallback: Option<unsafe extern "system" fn(usize, *mut u8, i32, *mut i32) -> u32>,
+}
+
+const _: () = assert!(std::mem::size_of::<EDITSTREAM>() == 20);
+const _: () = assert!(std::mem::size_of::<CHARFORMAT2W>() == 116);
 
 #[repr(C)]
 pub struct CHARRANGE {
@@ -89,13 +129,14 @@ pub struct CHARFORMAT2W {
     pub bAnimation: u8,
     pub bRevAuthor: u8,
     pub bReserved1: u8,
-    pub _sdk_pad: [u8; 8],
 }
 
 pub const TVS_HASLINES: u32 = 0x0004;
 pub const TVS_HASBUTTONS: u32 = 0x0001;
 pub const TVS_LINESATROOT: u32 = 0x0008;
 pub const TVS_SHOWSELALWAYS: u32 = 0x0020;
+pub const TVS_FULLROWSELECT: u32 = 0x1000;
+pub const TVS_NOHSCROLL: u32 = 0x8000;
 
 pub const TV_FIRST: UINT = 0x1100;
 pub const TVM_INSERTITEMW: UINT = TV_FIRST + 50;
@@ -106,16 +147,57 @@ pub const TVM_HITTEST: UINT = TV_FIRST + 17;
 pub const TVM_SELECTITEM: UINT = TV_FIRST + 11;
 pub const TVM_EXPAND: UINT = TV_FIRST + 2;
 pub const TVM_ENSUREVISIBLE: UINT = TV_FIRST + 20;
+pub const TVM_SETITEMHEIGHT: UINT = TV_FIRST + 27;
+pub const TVM_SETINDENT: UINT = TV_FIRST + 7;
+pub const TVM_GETITEMRECT: UINT = TV_FIRST + 4;
 /// Удаление узла. Чтобы очистить всё дерево: `lParam = TVI_ROOT`.
 pub const TVM_DELETEITEM: UINT = TV_FIRST + 1;
 /// Для `TVM_GETNEXTITEM` — текущий выбранный элемент.
 pub const TVGN_CARET: u32 = 0x0009;
 
+pub const TVE_COLLAPSE: WPARAM = 0x0001;
 pub const TVE_EXPAND: WPARAM = 0x0002;
 pub const TVIF_STATE: u32 = 0x0008;
 pub const TVIS_EXPANDED: u32 = 0x0020;
 
 pub const NM_CLICK: i32 = NM_FIRST - 2;
+pub const NM_CUSTOMDRAW: i32 = NM_FIRST - 12;
+
+pub const CDDS_PREPAINT: u32 = 0x00000001;
+pub const CDDS_ITEM: u32 = 0x00010000;
+pub const CDDS_ITEMPREPAINT: u32 = CDDS_ITEM | CDDS_PREPAINT;
+pub const CDDS_ITEMPOSTPAINT: u32 = CDDS_ITEM | 0x00000002;
+pub const CDRF_DODEFAULT: LRESULT = 0x00000000;
+pub const CDRF_NEWFONT: LRESULT = 0x00000002;
+pub const CDRF_NOTIFYPOSTPAINT: LRESULT = 0x00000010;
+pub const CDRF_NOTIFYITEMDRAW: LRESULT = 0x00000020;
+pub const CDIS_SELECTED: u32 = 0x0001;
+
+pub const ODS_SELECTED: u32 = 0x0001;
+pub const ODS_DISABLED: u32 = 0x0004;
+pub const ODS_FOCUS: u32 = 0x0010;
+pub const ODS_HOTLIGHT: u32 = 0x0040;
+
+pub const DT_LEFT: u32 = 0x0000;
+pub const DT_CENTER: u32 = 0x0001;
+pub const DT_RIGHT: u32 = 0x0002;
+pub const DT_VCENTER: u32 = 0x0004;
+pub const DT_SINGLELINE: u32 = 0x0020;
+pub const DT_NOPREFIX: u32 = 0x0800;
+pub const DT_END_ELLIPSIS: u32 = 0x8000;
+
+pub const TRANSPARENT: i32 = 1;
+pub const PS_SOLID: i32 = 0;
+pub const NULL_PEN: i32 = 8;
+pub const LOGPIXELSY: i32 = 90;
+pub const SM_CXSCREEN: i32 = 0;
+pub const SM_CYSCREEN: i32 = 1;
+pub const CLEARTYPE_QUALITY: u32 = 5;
+pub const CF_UNICODETEXT: u32 = 13;
+pub const GMEM_MOVEABLE: u32 = 0x0002;
+pub const RDW_INVALIDATE: u32 = 0x0001;
+pub const RDW_ERASE: u32 = 0x0004;
+pub const RDW_ALLCHILDREN: u32 = 0x0080;
 
 pub const NM_FIRST: i32 = 0;
 /// `TVN_FIRST` from commctrl.h (0U-400U)
@@ -225,6 +307,7 @@ pub struct TVHITTESTINFO {
     pub hItem: isize,
 }
 
+#[derive(Clone, Copy)]
 #[repr(C)]
 pub struct RECT {
     pub left: i32,
@@ -240,6 +323,48 @@ pub struct MINMAXINFO {
     pub ptMaxPosition: POINT,
     pub ptMinTrackSize: POINT,
     pub ptMaxTrackSize: POINT,
+}
+
+#[repr(C)]
+pub struct NMCUSTOMDRAW {
+    pub hdr: NMHDR,
+    pub dwDrawStage: u32,
+    pub hdc: isize,
+    pub rc: RECT,
+    pub dwItemSpec: usize,
+    pub uItemState: u32,
+    pub lItemlParam: LPARAM,
+}
+
+#[repr(C)]
+pub struct NMTVCUSTOMDRAW {
+    pub nmcd: NMCUSTOMDRAW,
+    pub clrText: u32,
+    pub clrTextBk: u32,
+    pub iLevel: i32,
+}
+
+#[repr(C)]
+pub struct DRAWITEMSTRUCT {
+    pub CtlType: u32,
+    pub CtlID: u32,
+    pub itemID: u32,
+    pub itemAction: u32,
+    pub itemState: u32,
+    pub hwndItem: HWND,
+    pub hDC: isize,
+    pub rcItem: RECT,
+    pub itemData: usize,
+}
+
+#[repr(C)]
+pub struct PAINTSTRUCT {
+    pub hdc: isize,
+    pub fErase: BOOL,
+    pub rcPaint: RECT,
+    pub fRestore: BOOL,
+    pub fIncUpdate: BOOL,
+    pub rgbReserved: [u8; 32],
 }
 
 pub type SubclassProc = unsafe extern "system" fn(
@@ -313,6 +438,29 @@ extern "system" {
     pub fn MessageBoxW(hwnd: HWND, text: *const u16, caption: *const u16, typ: u32) -> i32;
     pub fn LoadCursorW(instance: HINSTANCE, name: *const u16) -> isize;
     pub fn GetStockObject(obj: i32) -> isize;
+    pub fn BeginPaint(hwnd: HWND, ps: *mut PAINTSTRUCT) -> isize;
+    pub fn EndPaint(hwnd: HWND, ps: *const PAINTSTRUCT) -> BOOL;
+    pub fn FillRect(hdc: isize, rect: *const RECT, brush: isize) -> i32;
+    pub fn DrawTextW(hdc: isize, text: *const u16, count: i32, rect: *mut RECT, format: u32) -> i32;
+    pub fn InvalidateRect(hwnd: HWND, rect: *const RECT, erase: BOOL) -> BOOL;
+    pub fn RedrawWindow(hwnd: HWND, rect: *const RECT, rgn: isize, flags: u32) -> BOOL;
+    pub fn GetWindowTextLengthW(hwnd: HWND) -> i32;
+    pub fn GetWindowTextW(hwnd: HWND, buf: *mut u16, max: i32) -> i32;
+    pub fn SetFocus(hwnd: HWND) -> HWND;
+    pub fn GetSystemMetrics(index: i32) -> i32;
+    pub fn GetKeyState(vk: i32) -> i16;
+    pub fn GetDC(hwnd: HWND) -> isize;
+    pub fn ReleaseDC(hwnd: HWND, hdc: isize) -> i32;
+    pub fn OpenClipboard(hwnd: HWND) -> BOOL;
+    pub fn EmptyClipboard() -> BOOL;
+    pub fn SetClipboardData(format: u32, mem: isize) -> isize;
+    pub fn CloseClipboard() -> BOOL;
+    pub fn EnableWindow(hwnd: HWND, enable: BOOL) -> BOOL;
+}
+
+#[link(name = "uxtheme")]
+extern "system" {
+    pub fn SetWindowTheme(hwnd: HWND, sub_app_name: *const u16, sub_id_list: *const u16) -> i32;
 }
 
 #[link(name = "comctl32")]
@@ -323,6 +471,10 @@ extern "system" {
 #[link(name = "kernel32")]
 extern "system" {
     pub fn LoadLibraryW(name: *const u16) -> HINSTANCE;
+    pub fn GetLastError() -> u32;
+    pub fn GlobalAlloc(flags: u32, bytes: usize) -> isize;
+    pub fn GlobalLock(mem: isize) -> *mut c_void;
+    pub fn GlobalUnlock(mem: isize) -> BOOL;
 }
 
 #[link(name = "comdlg32")]
@@ -383,6 +535,15 @@ extern "system" {
         face: *const u16,
     ) -> HFONT;
     pub fn DeleteObject(obj: isize) -> BOOL;
+    pub fn CreateSolidBrush(color: u32) -> isize;
+    pub fn CreatePen(style: i32, width: i32, color: u32) -> isize;
+    pub fn SelectObject(hdc: isize, obj: isize) -> isize;
+    pub fn SetTextColor(hdc: isize, color: u32) -> u32;
+    pub fn SetBkColor(hdc: isize, color: u32) -> u32;
+    pub fn SetBkMode(hdc: isize, mode: i32) -> i32;
+    pub fn RoundRect(hdc: isize, left: i32, top: i32, right: i32, bottom: i32, w: i32, h: i32) -> BOOL;
+    pub fn Ellipse(hdc: isize, left: i32, top: i32, right: i32, bottom: i32) -> BOOL;
+    pub fn GetDeviceCaps(hdc: isize, index: i32) -> i32;
 }
 
 #[repr(C)]
